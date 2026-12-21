@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import Category from '../models/Category.js';
 import { escapeRegex, productInput } from '../utils/validation.js';
@@ -55,8 +56,35 @@ export const deleteProduct = async (req, res, next) => {
 
 export const getPublicProduct = async (req, res, next) => {
   try {
-    const product = await Product.findOne({ _id: req.params.id, isActive: true });
+    // A malformed ID is a missing product, not a server error.
+    const product = mongoose.isValidObjectId(req.params.id) ? await Product.findOne({ _id: req.params.id, isActive: true }) : null;
     if (!product) return res.status(404).json({ success: false, message: 'Product not found.' });
     res.json({ success: true, product });
+  } catch (error) { next(error); }
+};
+
+// One action applied to many products: show, hide, availability or delete.
+const BULK_ACTIONS = ['show', 'hide', 'availability', 'delete'];
+export const bulkUpdateProducts = async (req, res, next) => {
+  try {
+    const { ids, action, availability } = req.body || {};
+    if (!Array.isArray(ids) || ids.length === 0 || ids.length > 500 || !ids.every(id => typeof id === 'string' && mongoose.isValidObjectId(id))) {
+      return res.status(400).json({ success: false, message: 'Select between 1 and 500 products.' });
+    }
+    if (!BULK_ACTIONS.includes(action)) return res.status(400).json({ success: false, message: 'Unknown bulk action.' });
+    const filter = { _id: { $in: [...new Set(ids)] } };
+    if (action === 'delete') {
+      const result = await Product.deleteMany(filter);
+      return res.json({ success: true, message: `${result.deletedCount} product(s) deleted.`, count: result.deletedCount });
+    }
+    let update;
+    if (action === 'availability') {
+      if (!['in_stock', 'out_of_stock', 'pre_order'].includes(availability)) return res.status(400).json({ success: false, message: 'Invalid availability.' });
+      update = { availability };
+    } else {
+      update = { isActive: action === 'show' };
+    }
+    const result = await Product.updateMany(filter, { $set: update }, { runValidators: true });
+    res.json({ success: true, message: `${result.modifiedCount} product(s) updated.`, count: result.modifiedCount });
   } catch (error) { next(error); }
 };

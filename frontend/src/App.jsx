@@ -1,9 +1,10 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import "./App.css";
 
 import Header from "./components/Header";
 import WebLoader from "./components/WebLoader";
+import ScrollToTop from "./components/ScrollToTop";
 const Home = lazy(() => import("./pages/Home"));
 import Footer from "./components/Footer";
 const About = lazy(() => import("./pages/About"));
@@ -17,10 +18,17 @@ const Contact = lazy(() => import("./pages/Contact"));
 
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
 
+// The admin panel has its own layout, so the shop header and footer are hidden there.
+function ShopChrome({ children }) {
+  const { pathname } = useLocation();
+  return pathname.startsWith("/admin") ? null : children;
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <Header />
+      <ScrollToTop />
+      <ShopChrome><Header /></ShopChrome>
 
       <Suspense fallback={<WebLoader />}>
       <Routes>
@@ -38,7 +46,7 @@ function App() {
       </Routes>
       </Suspense>
 
-      <Footer />
+      <ShopChrome><Footer /></ShopChrome>
     </BrowserRouter>
   );
 }

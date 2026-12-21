@@ -29,6 +29,16 @@
 
     <!-- Theme Color -->
     <meta name="theme-color" content="#05080B" />
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('ravix-theme'); } catch {}
+        const theme = saved === 'light' || saved === 'dark'
+          ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#05080B' : '#f5f8fb';
+      })();
+    </script>
     <meta name="msapplication-TileColor" content="#05080B" />
 
     <!-- Open Graph / Facebook / WhatsApp -->
@@ -38,7 +48,7 @@
       property="og:description"
       content="Shop quality mobile accessories from RaviX Mobile including earbuds, chargers, power banks, smart watches, cables, and speakers."
     />
-    <meta property="og:image" content="/android-chrome-512x512.png" />
+    <meta property="og:image" content="https://ravixmobile.com/android-chrome-512x512.png" />
     <meta property="og:url" content="https://ravixmobile.com" />
     <meta property="og:site_name" content="RaviX Mobile" />
 
@@ -49,7 +59,7 @@
       name="twitter:description"
       content="Quality mobile accessories including earbuds, chargers, power banks, smart watches, cables, and speakers."
     />
-    <meta name="twitter:image" content="/android-chrome-512x512.png" />
+    <meta name="twitter:image" content="https://ravixmobile.com/android-chrome-512x512.png" />
   </head>
 
   <body>

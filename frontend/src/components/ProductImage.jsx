@@ -10,9 +10,9 @@ export default function ProductImage({ src, alt, className, loading = 'lazy' }) 
       <div
         role="img"
         aria-label={`${alt}: image unavailable`}
-        className={`${className || ''} flex flex-col items-center justify-center gap-2 bg-[#0D1319] text-gray-500`}
+        className={`${className || ''} flex flex-col items-center justify-center gap-2 bg-raised text-muted`}
       >
-        <ImageOff size={22} className="text-gray-600" />
+        <ImageOff size={22} className="text-muted" />
         <span className="text-xs">Image unavailable</span>
       </div>
     );

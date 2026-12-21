@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import jwt from 'jsonwebtoken';
 import Product from '../src/models/Product.js';
 import Review from '../src/models/Review.js';
+import SiteSettings from '../src/models/SiteSettings.js';
 import app from '../src/app.js';
 import { productInput } from '../src/utils/validation.js';
 import { updateProduct, getPublicProduct } from '../src/controllers/productController.js';
@@ -39,11 +40,16 @@ test('lowering a regular price cannot leave an invalid existing discount', async
   assert.equal(saved, true);
 });
 
-test('public product details exclude hidden products', async t => {
-  t.mock.method(Product, 'findOne', async query => { assert.equal(query.isActive, true); assert.equal(query._id, 'hidden'); return null; });
+test('public product details exclude hidden products and treat malformed IDs as missing', async t => {
+  const id = '507f1f77bcf86cd799439011';
+  const findOne = t.mock.method(Product, 'findOne', async query => { assert.equal(query.isActive, true); assert.equal(query._id, id); return null; });
   const res = response();
-  await getPublicProduct({ params: { id: 'hidden' } }, res, error => { throw error; });
+  await getPublicProduct({ params: { id } }, res, error => { throw error; });
   assert.equal(res.code, 404);
+  const malformed = response();
+  await getPublicProduct({ params: { id: 'not-an-id' } }, malformed, error => { throw error; });
+  assert.equal(malformed.code, 404);
+  assert.equal(findOne.mock.callCount(), 1);
 });
 
 test('storefront uses discounted prices consistently and WhatsApp receives full encoded details', () => {
@@ -73,7 +79,8 @@ test('only admins can post/edit/remove review replies, and public submissions ca
     review = { ...review, ...update.$set };
     return review;
   });
-  t.mock.method(Review, 'create', async input => { assert.equal(input.reply, undefined); return { ...input, _id: 'new' }; });
+  t.mock.method(SiteSettings, 'findById', async () => null);
+  t.mock.method(Review, 'create', async input => { assert.equal(input.reply, undefined); assert.equal(input.status, 'approved'); return { ...input, _id: 'new' }; });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
   t.after(() => new Promise(resolve => server.close(resolve)));

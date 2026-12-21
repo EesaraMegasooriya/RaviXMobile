@@ -24,7 +24,7 @@ function ProductContent({ id }) {
       .catch((error) => {
         if (!axios.isCancel(error))
           setError(
-            error.response?.status === 404
+            [400, 404].includes(error.response?.status)
               ? "This product is no longer available."
               : "Something went wrong. Please try again in a moment, or contact RaviX Mobile for help."
           );
@@ -49,13 +49,13 @@ function ProductContent({ id }) {
   }
 
   if (error) return <ServiceError message={error} onRetry={() => window.location.reload()} />;
-  if (!product) return <p role="status" className="text-gray-400">Loading product…</p>;
+  if (!product) return <p role="status" className="text-muted">Loading product…</p>;
 
   const validQuantity = Number.isInteger(Number(quantity)) && Number(quantity) >= 1 && Number(quantity) <= 99;
 
   return (
     <div className="grid gap-12 lg:grid-cols-2">
-      <div className={`${RADIUS} border border-white/[0.06] bg-white p-8`}>
+      <div className={`${RADIUS} border border-line bg-surface p-8`}>
         <ProductImage
           src={product.img}
           alt={product.name}
@@ -65,7 +65,7 @@ function ProductContent({ id }) {
 
       <div className="min-w-0 space-y-6">
         <div>
-          <p className="text-sm font-medium text-cyan-300">
+          <p className="text-sm font-medium text-accent">
             {product.brand} · {product.category}
           </p>
           <h1 className="mt-2 break-words text-3xl font-bold leading-tight md:text-4xl">
@@ -79,21 +79,21 @@ function ProductContent({ id }) {
         </div>
 
         {product.description && (
-          <p className="whitespace-pre-wrap break-words leading-relaxed text-gray-400">
+          <p className="whitespace-pre-wrap break-words leading-relaxed text-muted">
             {product.description}
           </p>
         )}
 
-        <div className={`${RADIUS} border border-white/[0.06] bg-[#0B0F16] p-6`}>
+        <div className={`${RADIUS} border border-line bg-surface p-6`}>
           <div className="flex items-center justify-between gap-6">
-            <span className="font-medium text-gray-300">Quantity</span>
-            <div className="flex items-center rounded-xl border border-white/10">
+            <span className="font-medium text-secondary">Quantity</span>
+            <div className="flex items-center rounded-xl border border-line">
               <button
                 type="button"
                 onClick={() => adjustQuantity(-1)}
                 disabled={Number(quantity) <= 1}
                 aria-label="Decrease quantity"
-                className="flex h-11 w-11 items-center justify-center text-gray-300 transition hover:text-cyan-300 disabled:opacity-30 disabled:hover:text-gray-300"
+                className="flex h-11 w-11 items-center justify-center text-secondary transition hover:text-accent disabled:opacity-30 disabled:hover:text-secondary"
               >
                 <Minus size={16} />
               </button>
@@ -105,14 +105,14 @@ function ProductContent({ id }) {
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 aria-label="Quantity"
-                className="h-11 w-14 border-x border-white/10 bg-transparent text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="h-11 w-14 border-x border-line bg-transparent text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
               <button
                 type="button"
                 onClick={() => adjustQuantity(1)}
                 disabled={Number(quantity) >= 99}
                 aria-label="Increase quantity"
-                className="flex h-11 w-11 items-center justify-center text-gray-300 transition hover:text-cyan-300 disabled:opacity-30 disabled:hover:text-gray-300"
+                className="flex h-11 w-11 items-center justify-center text-secondary transition hover:text-accent disabled:opacity-30 disabled:hover:text-secondary"
               >
                 <Plus size={16} />
               </button>
@@ -121,8 +121,8 @@ function ProductContent({ id }) {
 
           {validQuantity ? (
             <>
-              <p className="mt-5 flex items-baseline justify-between border-t border-white/[0.06] pt-5">
-                <span className="text-gray-400">Product total</span>
+              <p className="mt-5 flex items-baseline justify-between border-t border-line pt-5">
+                <span className="text-muted">Product total</span>
                 <span className="text-xl font-bold">
                   {formatPrice(Math.round(pricing(product).current * Number(quantity) * 100) / 100)}
                 </span>
@@ -132,31 +132,31 @@ function ProductContent({ id }) {
                 href={whatsappProductUrl(product, { phone: WHATSAPP_NUMBER, quantity, origin: window.location.origin })}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-5 flex items-center justify-center gap-2 rounded-full bg-[#25D366] py-3.5 font-semibold text-black transition hover:brightness-105"
+                className="mt-5 flex items-center justify-center gap-2 rounded-full bg-whatsapp py-3.5 font-semibold text-[#052e16] transition hover:brightness-105"
               >
                 <MessageCircle size={18} />
                 {purchaseLabel(product)}
               </a>
             </>
           ) : (
-            <p role="alert" className="mt-5 border-t border-white/[0.06] pt-5 text-sm text-red-300">
+            <p role="alert" className="mt-5 border-t border-line pt-5 text-sm text-danger">
               Enter a whole quantity from 1 to 99.
             </p>
           )}
         </div>
 
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted">
           WhatsApp opens with your product details. Send the message to confirm your order, availability, and delivery charges.
         </p>
 
         <button
           onClick={copyLink}
-          className="inline-flex items-center gap-2 text-sm font-medium text-cyan-300 hover:text-cyan-200"
+          className="inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-accent"
         >
           <Link2 size={15} />
           Copy product link
         </button>
-        {copied && <p role="status" className="text-sm text-gray-500">{copied}</p>}
+        {copied && <p role="status" className="text-sm text-muted">{copied}</p>}
       </div>
     </div>
   );
@@ -165,9 +165,9 @@ function ProductContent({ id }) {
 export default function ProductDetails() {
   const { id } = useParams();
   return (
-    <main className="min-h-screen bg-[#05080B] px-6 pb-24 pt-32 text-white">
+    <main className="min-h-screen bg-page px-6 pb-24 pt-32 text-ink">
       <div className="mx-auto max-w-6xl">
-        <Link to="/shop" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-400 hover:text-cyan-300">
+        <Link to="/shop" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-accent">
           ← Back to shop
         </Link>
         <ProductContent key={id} id={id} />

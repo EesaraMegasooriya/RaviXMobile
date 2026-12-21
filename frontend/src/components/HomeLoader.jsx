@@ -48,8 +48,9 @@ export default function HomeLoader({ dataLoading }) {
       settledChecks = allReady ? settledChecks + 1 : 0;
       if (settledChecks >= 2) setReady(true);
     }, 100);
-    // Release the overlay if an image server never finishes responding.
-    const timeout = window.setTimeout(() => setReady(true), 30000);
+    // Never hold visitors on the splash for long: slow product images
+    // keep loading in the background once the page is visible.
+    const timeout = window.setTimeout(() => setReady(true), 2500);
     return () => {
       cancelled = true;
       window.clearInterval(interval);

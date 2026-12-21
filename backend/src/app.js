@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 import { getSettings } from "./controllers/siteController.js";
 import { getReviews, createReview } from "./controllers/reviewController.js";
 import { createReviewRateLimit } from "./middleware/reviewRateLimit.js";
+import { protectAdmin } from "./middleware/adminAuth.js";
+import { uploadImage } from "./controllers/uploadController.js";
 import helmet from "helmet";
 import cors from "cors";
 import express from "express";
@@ -19,7 +21,10 @@ const app = express();
 /* -------------------------------------------------------------------------- */
 
 app.disable("x-powered-by");
-// Enable only behind the single reverse proxy in compose.yaml.
+// Set TRUST_PROXY=1 whenever the API runs behind one reverse proxy
+// (Render, Railway, Caddy in compose.yaml, ...). Without it every visitor
+// shares the proxy's IP, so the review and login rate limits apply to
+// everyone at once.
 if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
 app.use(helmet());
 
@@ -109,6 +114,10 @@ app.use(cors(corsOptions));
 /* -------------------------------------------------------------------------- */
 /*                              Request middleware                            */
 /* -------------------------------------------------------------------------- */
+
+// Image uploads need a larger body than other requests. Authenticate first so
+// anonymous clients cannot make the server parse large bodies.
+app.post("/api/admin/uploads", protectAdmin, express.json({ limit: "12mb" }), uploadImage);
 
 app.use(
   express.json({

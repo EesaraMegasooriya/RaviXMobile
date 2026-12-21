@@ -8,6 +8,8 @@ export function pricing(product) {
   const saving = Math.round((original - current) * 100) / 100;
   return { original, current, saving, discounted, percent: original > 0 ? Math.round(saving / original * 100) : 0 };
 }
+export const formatRating = value => Number(value || 0).toFixed(1);
+export const whatsappChatUrl = (phone, message) => `https://wa.me/${String(phone).replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
 export const formatPrice = value => `LKR ${Number(value || 0).toLocaleString('en-LK', { maximumFractionDigits: 2 })}`;
 export function purchaseLabel(product) {
   return availabilityOf(product) === 'out_of_stock' ? 'Ask about availability' : availabilityOf(product) === 'pre_order' ? 'Pre-order on WhatsApp' : 'Buy Now';
@@ -36,5 +38,5 @@ export function whatsappProductUrl(product, { phone, quantity = 1, origin = 'htt
     '',
     'Please confirm availability, the final price and delivery charges before placing my order.',
   ].filter(line => line !== '').join('\n');
-  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+  return whatsappChatUrl(phone, message);
 }

@@ -1,33 +1,16 @@
-import React from "react";
+import { Link } from "react-router-dom";
 import { MapPin, Phone, Mail } from "lucide-react";
-import Logo from "../assets/Logo.png";
+import Logo from "../assets/logo.webp";
 
 function Footer() {
-  const quickLinks = [
-    ["Home", "/"],
-    ["Shop", "/shop"],
-    ["Categories", "/categories"],
-    ["About", "/about"],
-    ["Contact", "/contact"],
-  ];
-
-  const categories = [
-    "Earbuds",
-    "Chargers",
-    "Power Banks",
-    "Smart Watches",
-    "Cables",
-    "Speakers",
-  ];
-
   const FacebookIcon = () => (
-    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="currentColor">
+    <svg viewBox="0 0 24 24" className="w-[16px] h-[16px]" fill="currentColor">
       <path d="M22 12a10 10 0 1 0-11.6 9.9v-7h-2.5V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.5v2h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z" />
     </svg>
   );
 
   const InstagramIcon = () => (
-    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="none">
+    <svg viewBox="0 0 24 24" className="w-[16px] h-[16px]" fill="none">
       <rect
         x="3"
         y="3"
@@ -43,7 +26,7 @@ function Footer() {
   );
 
   const TikTokIcon = () => (
-    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px]" fill="currentColor">
+    <svg viewBox="0 0 24 24" className="w-[16px] h-[16px]" fill="currentColor">
       <path d="M16.6 5.2c-.7-.8-1.1-1.9-1.1-3.2h-3.1v13.1c0 1.4-1.1 2.5-2.5 2.5s-2.5-1.1-2.5-2.5 1.1-2.5 2.5-2.5c.3 0 .6.1.8.2V9.6c-.3 0-.5-.1-.8-.1-3.1 0-5.6 2.5-5.6 5.6s2.5 5.6 5.6 5.6 5.6-2.5 5.6-5.6V8.6c1.3.9 2.8 1.4 4.4 1.5V7c-1.3-.1-2.4-.7-3.3-1.8z" />
     </svg>
   );
@@ -67,37 +50,35 @@ function Footer() {
   ];
 
   return (
-    <footer className="relative bg-[#05080B] border-t border-white/10 text-white overflow-hidden">
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:64px_64px] opacity-60 pointer-events-none" />
+    <footer className="relative bg-page border-t border-line text-ink overflow-hidden">
+      <div className="absolute inset-0 bg-[linear-gradient(rgb(var(--ink)/0.035)_1px,transparent_1px),linear-gradient(90deg,rgb(var(--ink)/0.035)_1px,transparent_1px)] bg-[size:64px_64px] opacity-60 pointer-events-none" />
 
-      {/* Brand column gets more room than the three link columns — it carries
-          the logo, tagline and socials, which need more breathing space than
-          a list of links does. */}
-      <div className="relative max-w-[1360px] mx-auto px-6 md:px-10 py-16 grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
-        <div>
-          <a href="/" className="flex items-center gap-3">
+      {/* Just two blocks now - brand/socials and contact - so nothing needs
+          to collapse through an awkward multi-column grid on mobile. */}
+      <div className="relative max-w-[1360px] mx-auto px-6 md:px-10 py-10 md:py-14 flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+        <div className="max-w-sm">
+          <Link to="/" className="flex items-center gap-3">
             <img
               src={Logo}
               alt="RaviX Logo"
-              className="w-12 h-12 rounded-2xl object-contain border border-white/10"
+              className="w-10 h-10 rounded-xl object-contain border border-line"
             />
-
             <div>
-              <h2 className="text-white font-bold text-xl leading-none">
-                Ravi<span className="text-cyan-300">X</span>
+              <h2 className="text-ink font-bold text-lg leading-none">
+                Ravi<span className="text-accent">X</span>
               </h2>
-              <p className="mt-2 text-[11px] tracking-[0.35em] text-gray-400 uppercase">
+              <p className="mt-1.5 text-[10px] tracking-[0.3em] text-muted uppercase">
                 Mobile Accessories
               </p>
             </div>
-          </a>
+          </Link>
 
-          <p className="mt-6 max-w-xs text-gray-400 leading-relaxed">
+          <p className="mt-4 text-sm text-muted leading-relaxed">
             Premium mobile accessories at honest prices. Fast delivery, trusted
             service, lifetime support.
           </p>
 
-          <div className="mt-6 flex gap-3">
+          <div className="mt-4 flex gap-2.5">
             {socials.map(({ label, href, Icon }) => (
               <a
                 key={label}
@@ -105,7 +86,7 @@ function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={label}
-                className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center text-white hover:text-cyan-300 hover:border-cyan-400/40 transition"
+                className="w-9 h-9 rounded-full border border-line flex items-center justify-center text-ink hover:text-accent hover:border-accent/40 transition"
               >
                 <Icon />
               </a>
@@ -113,66 +94,27 @@ function Footer() {
           </div>
         </div>
 
-        <div>
-          <h4 className="font-bold text-lg mb-6">Quick Links</h4>
-          <ul className="space-y-3 text-gray-400">
-            {quickLinks.map(([label, href]) => (
-              <li key={href}>
-                <a href={href} className="hover:text-cyan-300 transition">
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-lg mb-6">Categories</h4>
-          <ul className="space-y-3 text-gray-400">
-            {categories.map((category) => (
-              <li key={category}>
-                <a
-                  href="/categories"
-                  className="hover:text-cyan-300 transition"
-                >
-                  {category}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h4 className="font-bold text-lg mb-6">Contact</h4>
-          <ul className="space-y-4 text-gray-400">
-            <li className="flex gap-4">
-              <MapPin size={19} className="text-cyan-300 shrink-0 mt-1" />
-              <span>Gampaha, Sri Lanka</span>
-            </li>
-            <li className="flex gap-4">
-              <Phone size={18} className="text-cyan-300 shrink-0 mt-1" />
-              <a
-                href="tel:0703280480"
-                className="hover:text-cyan-300 transition"
-              >
-                070 328 0480
-              </a>
-            </li>
-            <li className="flex gap-4">
-              <Mail size={18} className="text-cyan-300 shrink-0 mt-1" />
-              <a
-                href="mailto:ravixmobile.lk@gmail.com"
-                className="hover:text-cyan-300 transition break-all"
-              >
-                ravixmobile.lk@gmail.com
-              </a>
-            </li>
-          </ul>
+        <div className="flex flex-col gap-2.5 text-sm text-muted md:items-end md:text-right">
+          <a href="tel:0703280480" className="flex items-center gap-2.5 hover:text-accent transition md:flex-row-reverse">
+            <Phone size={15} className="text-accent shrink-0" />
+            070 328 0480
+          </a>
+          <a
+            href="mailto:ravixmobile.lk@gmail.com"
+            className="flex items-center gap-2.5 hover:text-accent transition md:flex-row-reverse"
+          >
+            <Mail size={15} className="text-accent shrink-0" />
+            <span className="break-all">ravixmobile.lk@gmail.com</span>
+          </a>
+          <span className="flex items-center gap-2.5 md:flex-row-reverse">
+            <MapPin size={15} className="text-accent shrink-0" />
+            Gampaha, Sri Lanka
+          </span>
         </div>
       </div>
 
-      <div className="relative border-t border-white/10">
-        <div className="max-w-[1360px] mx-auto px-6 md:px-10 py-7 flex flex-col md:flex-row justify-between gap-3 text-sm text-gray-400">
+      <div className="relative border-t border-line">
+        <div className="max-w-[1360px] mx-auto px-6 md:px-10 py-5 flex flex-col sm:flex-row justify-between gap-2 text-xs text-muted">
           <p>
             © {new Date().getFullYear()} RaviX Mobile Accessories. All rights
             reserved.
@@ -183,7 +125,7 @@ function Footer() {
               href="https://www.nexonick.com"
               target="_blank"
               rel="noreferrer"
-              className="text-cyan-300 hover:underline"
+              className="text-accent hover:underline"
             >
               nexonick Solutions
             </a>

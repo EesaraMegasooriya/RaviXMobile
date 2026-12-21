@@ -48,6 +48,9 @@ MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@YOUR_CLUSTER.mongodb.net/ravixmobile
 JWT_SECRET=YOUR_RANDOM_SECRET
 ADMIN_EMAIL=YOUR_ADMIN_EMAIL
 ADMIN_PASSWORD=YOUR_STRONG_ADMIN_PASSWORD
+CLOUDINARY_CLOUD_NAME=YOUR_CLOUD_NAME
+CLOUDINARY_API_KEY=YOUR_CLOUDINARY_API_KEY
+CLOUDINARY_API_SECRET=YOUR_CLOUDINARY_API_SECRET
 ```
 
 Percent-encode special characters in the database username/password. The database URL in the local project is already configured, but rotate the password shared in chat before using it on your public server. Update the local/server `.env` after rotation. The admin credentials are separate from the database credentials.

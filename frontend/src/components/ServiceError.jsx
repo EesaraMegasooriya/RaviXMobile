@@ -11,13 +11,13 @@ export function ContactSupport({ light = false }) {
         href={whatsappUrl}
         target="_blank"
         rel="noreferrer"
-        className={`rounded-xl border px-4 py-2.5 ${light ? "border-slate-300 text-slate-700 hover:bg-slate-50" : "border-white/20 text-white hover:bg-white/5"}`}
+        className={`rounded-xl border px-4 py-2.5 ${light ? "border-line text-secondary hover:bg-raised" : "border-line text-ink hover:bg-tint/5"}`}
       >
         Contact us on WhatsApp
       </a>
       <Link
         to="/contact"
-        className={`px-2 py-2.5 underline ${light ? "text-cyan-700" : "text-cyan-400"}`}
+        className={`px-2 py-2.5 underline ${light ? "text-accent" : "text-accent"}`}
       >
         Other contact options
       </Link>
@@ -32,7 +32,7 @@ export default function ServiceError({
   return (
     <div
       role="alert"
-      className={`rounded-2xl border p-5 sm:p-6 ${light ? "border-red-200 bg-red-50 text-red-800" : "border-red-400/20 bg-red-400/5 text-red-200"}`}
+      className={`rounded-2xl border p-5 sm:p-6 ${light ? "border-danger bg-danger/10 text-danger" : "border-danger/20 bg-danger/5 text-danger"}`}
     >
       <h3 className="text-lg font-bold">Something went wrong</h3>
       <p className="mt-2 text-sm leading-6">{message}</p>
@@ -41,7 +41,7 @@ export default function ServiceError({
         <button
           type="button"
           onClick={onRetry}
-          className={`mt-4 min-h-11 rounded-xl px-5 py-2.5 text-sm font-bold ${light ? "bg-cyan-600 text-white hover:bg-cyan-700" : "bg-cyan-400 text-black hover:bg-cyan-300"}`}
+          className="mt-4 min-h-11 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover"
         >
           Try again
         </button>

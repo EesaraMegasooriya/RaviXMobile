@@ -1,19 +1,11 @@
-/* Floating WhatsApp typing input fix */
+/* Keep the embedded chat input aligned with the selected site palette. */
 .floating-whatsapp-chatbox textarea,
 .floating-whatsapp-chatbox input {
-  color: #000000 !important;
-  background-color: #ffffff !important;
-  caret-color: #000000 !important;
+  color: rgb(var(--ink)) !important;
+  background-color: rgb(var(--inset)) !important;
+  caret-color: rgb(var(--ink)) !important;
 }
-
 .floating-whatsapp-chatbox textarea::placeholder,
 .floating-whatsapp-chatbox input::placeholder {
-  color: #666666 !important;
-}
-
-/* Optional: selected text color */
-.floating-whatsapp-chatbox textarea::selection,
-.floating-whatsapp-chatbox input::selection {
-  background: #bdefff !important;
-  color: #000000 !important;
+  color: rgb(var(--muted)) !important;
 }

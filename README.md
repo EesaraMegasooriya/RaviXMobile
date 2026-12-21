@@ -2,17 +2,17 @@
 
 React/Vite storefront with an Express/MongoDB admin API. Customers browse, search, filter and sort products, then enquire/order through WhatsApp. Admins manage categories and products at `/admin`.
 
-Product images are **direct HTTP/HTTPS URLs**. The database stores the URL only. There is no upload endpoint, image download, or server image storage. Existing branding assets remain bundled with the frontend.
+Product and hero images are stored as HTTP/HTTPS URLs. In `/admin` you can either paste a direct image link or upload a file: uploads are resized in the browser (max 1600px, WebP) and sent through the backend to Cloudinary, so the server keeps no image files. Existing branding assets remain bundled with the frontend.
 
 ## Local setup
 
 Use Node.js 22.12+ and a running MongoDB instance.
 
-1. Copy `backend/.env.example` to `backend/.env`. Set `MONGODB_URI`, a long random `JWT_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`.
+1. Copy `backend/.env.example` to `backend/.env`. Set `MONGODB_URI`, a long random `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and (for image uploads) the three `CLOUDINARY_*` values.
 2. Copy `frontend/.env.example` to `frontend/.env`. The development API URL defaults to `http://localhost:5001/api`; production defaults to `https://api.ravixmobile.com/api`.
 3. Run `npm ci --prefix backend` and `npm ci --prefix frontend`.
 4. In separate terminals, run `npm run dev --prefix backend` and `npm run dev --prefix frontend`.
-5. Open the frontend URL, visit `/admin`, log in with the configured credentials, create a category, then add a product with a public direct image URL.
+5. Open the frontend URL, visit `/admin`, log in with the configured credentials, create a category, then add a product with an uploaded image or a public direct image URL.
 
 A link must point to the actual image, not a sharing page. URLs with query parameters are supported. Use HTTPS image links for an HTTPS storefront. The image host must allow external embedding. Edit existing products whose image values start with `/uploads/` to supply externally hosted URLs; old uploaded files are not automatically deleted or migrated.
 
@@ -21,7 +21,10 @@ A link must point to the actual image, not a sharing page. URLs with query param
 Backend variables:
 
 - `MONGODB_URI`: MongoDB connection string.
-- `JWT_SECRET`: signing secret for admin sessions (one-day expiry).
+- `JWT_SECRET`: signing secret for admin sessions.
+- `JWT_EXPIRES_IN`: admin session length, default `1d`.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: image uploads from `/admin`. Without them, upload buttons report that uploads are not configured; image URLs still work.
+- `TRUST_PROXY`: set to `1` behind one reverse proxy (Render, Railway, Caddy) so rate limits see real visitor IPs.
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD`: admin credentials; no default login is provided.
 - `PORT`: defaults to 5001.
 - `ALLOWED_ORIGINS`: comma-separated frontend origins, without paths.
@@ -53,9 +56,9 @@ No persistent image disk or upload volume is required. `/api/health` confirms th
 
 ## Customer reviews and homepage hero
 
-Visitors can submit a name, whole-star rating (1–5), and a comment on the homepage without an account. Reviews are published immediately and listed newest first with pagination. These are shop reviews, separate from the existing product ratings. Admins can delete reviews in `/admin`. Anonymous submissions have a basic per-process limit of five attempts per IP per 15 minutes; invalid attempts also count. Behind a reverse proxy, the default Express IP may be shared, so configure trusted proxies for your host before relying on per-visitor limits. Multi-instance deployments should use a shared rate limiter.
+Visitors can submit a name, whole-star rating (1–5), and a comment on the homepage without an account. Reviews are published immediately, or held for approval when **Approve reviews before publishing** is switched on in `/admin` Settings, and listed newest first with pagination. These are shop reviews, separate from the existing product ratings. Admins can approve, hide, reply to, and delete reviews in `/admin`. Anonymous submissions have a basic per-process limit of five attempts per IP per 15 minutes; invalid attempts also count. Behind a reverse proxy, the default Express IP may be shared, so configure trusted proxies for your host before relying on per-visitor limits. Multi-instance deployments should use a shared rate limiter.
 
-In `/admin`, **Homepage hero image** accepts a public direct HTTP/HTTPS image URL and shows a preview. Click **Save hero image** to persist it. **Use default**, followed by save, restores the bundled image. The homepage falls back to that default if settings are unavailable or the image fails to load. Only the URL is stored in MongoDB; images are never uploaded or downloaded by the backend.
+In `/admin` Settings, **Homepage hero image** accepts an uploaded image or a public direct HTTP/HTTPS image URL and shows a preview. Click **Save hero image** to persist it. **Use default**, followed by save, restores the bundled image. The homepage falls back to that default if settings are unavailable or the image fails to load. Only the URL is stored in MongoDB.
 
 ## Discounts, availability, product details and review replies
 

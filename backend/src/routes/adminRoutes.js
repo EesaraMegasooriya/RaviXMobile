@@ -1,6 +1,6 @@
 import { createReviewRateLimit } from "../middleware/reviewRateLimit.js";
-import { getSettings, updateSettings } from "../controllers/siteController.js";
-import { deleteReview, replyToReview, deleteReviewReply } from "../controllers/reviewController.js";
+import { getAdminSettings, updateSettings } from "../controllers/siteController.js";
+import { deleteReview, replyToReview, deleteReviewReply, getAdminReviews, setReviewStatus } from "../controllers/reviewController.js";
 import express from "express";
 
 import { loginAdmin } from "../controllers/adminAuthController.js";
@@ -10,12 +10,14 @@ import {
   deleteProduct,
   getAdminProducts,
   updateProduct,
+  bulkUpdateProducts,
 } from "../controllers/productController.js";
 
 import {
   createCategory,
   deleteCategory,
   getCategories,
+  renameCategory,
 } from "../controllers/categoryController.js";
 
 import { protectAdmin } from "../middleware/adminAuth.js";
@@ -24,8 +26,10 @@ import { protectAdmin } from "../middleware/adminAuth.js";
 const router = express.Router();
 
 router.post("/login", createReviewRateLimit({ max: 15, message: "Too many login attempts. Please try again later." }), loginAdmin);
-router.get("/settings", protectAdmin, getSettings);
+router.get("/settings", protectAdmin, getAdminSettings);
 router.put("/settings", protectAdmin, updateSettings);
+router.get("/reviews", protectAdmin, getAdminReviews);
+router.patch("/reviews/:id/status", protectAdmin, setReviewStatus);
 router.delete("/reviews/:id", protectAdmin, deleteReview);
 router.put("/reviews/:id/reply", protectAdmin, replyToReview);
 router.delete("/reviews/:id/reply", protectAdmin, deleteReviewReply);
@@ -43,6 +47,8 @@ router.post(
   protectAdmin,
   createCategory
 );
+
+router.put("/categories/:id", protectAdmin, renameCategory);
 
 router.delete(
   "/categories/:id",
@@ -63,6 +69,8 @@ router.post(
   protectAdmin,
   createProduct
 );
+
+router.post("/products/bulk", protectAdmin, bulkUpdateProducts);
 
 router.put(
   "/products/:id",

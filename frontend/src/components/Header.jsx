@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Menu, X, ShoppingCart } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import Logo from "../assets/Logo.png";
+import Logo from "../assets/logo.webp";
+import ThemeToggle from "./ThemeToggle";
 
 function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [menuLocation, setMenuLocation] = useState(null);
   const location = useLocation();
+  const mobileOpen = menuLocation === location;
 
   const links = [
     { name: "Home", href: "/" },
@@ -18,18 +20,13 @@ function Header() {
   const isActive = (href) =>
     href === "/" ? location.pathname === "/" : location.pathname.startsWith(href);
 
-  // Close the mobile menu on route change so it doesn't stay open after navigating.
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-
   return (
-    <header className="fixed left-0 right-0 top-0 z-50 border-b border-white/[0.06] bg-[#05080B]/95 backdrop-blur-sm">
+    <header className="fixed left-0 right-0 top-0 z-50 border-b border-line bg-page/95 backdrop-blur-sm">
       <nav className="mx-auto flex h-20 max-w-[1360px] items-center justify-between px-6 md:px-10">
         <Link to="/" className="flex items-center gap-3">
           <img src={Logo} alt="RaviX Logo" className="h-10 w-10 rounded-xl object-contain" />
-          <span className="text-lg font-bold leading-none text-white">
-            Ravi<span className="text-cyan-300">X</span>
+          <span className="text-lg font-bold leading-none text-ink">
+            Ravi<span className="text-accent">X</span>
           </span>
         </Link>
 
@@ -43,7 +40,7 @@ function Header() {
                   to={link.href}
                   aria-current={active ? "page" : undefined}
                   className={`text-sm font-medium transition-colors ${
-                    active ? "text-cyan-300" : "text-gray-400 hover:text-white"
+                    active ? "text-accent" : "text-muted hover:text-ink"
                   }`}
                 >
                   {link.name}
@@ -54,18 +51,19 @@ function Header() {
         </ul>
 
         {/* Actions */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3 sm:gap-5">
+          <ThemeToggle />
           <Link
             to="/shop"
             aria-label="Browse shop"
-            className="text-gray-300 transition-colors hover:text-cyan-300"
+            className="text-secondary transition-colors hover:text-accent"
           >
             <ShoppingCart size={21} strokeWidth={2} />
           </Link>
 
           <button
-            onClick={() => setMobileOpen((open) => !open)}
-            className="text-gray-300 transition-colors hover:text-cyan-300 md:hidden"
+            onClick={() => setMenuLocation(mobileOpen ? null : location)}
+            className="text-secondary transition-colors hover:text-accent md:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -76,7 +74,7 @@ function Header() {
 
       {/* Mobile menu */}
       <div
-        className={`overflow-hidden border-t border-white/[0.06] bg-[#05080B] transition-[max-height] duration-200 ease-out md:hidden ${
+        className={`overflow-hidden border-t border-line bg-page transition-[max-height] duration-200 ease-out md:hidden ${
           mobileOpen ? "max-h-80" : "max-h-0 border-t-0"
         }`}
       >
@@ -84,11 +82,11 @@ function Header() {
           {links.map((link) => {
             const active = isActive(link.href);
             return (
-              <li key={link.name} className="border-b border-white/[0.06] last:border-none">
+              <li key={link.name} className="border-b border-line last:border-none">
                 <Link
                   to={link.href}
                   className={`block py-4 text-base font-medium ${
-                    active ? "text-cyan-300" : "text-gray-400 hover:text-white"
+                    active ? "text-accent" : "text-muted hover:text-ink"
                   }`}
                 >
                   {link.name}

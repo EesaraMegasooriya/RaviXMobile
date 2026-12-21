@@ -5,7 +5,15 @@ export default {
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: Object.fromEntries([
+        'page', 'surface', 'raised', 'inset', 'ink', 'secondary', 'muted',
+        'line', 'tint', 'accent', 'accent-hover', 'on-accent',
+        'success', 'danger', 'warning',
+      ].map(name => [name, `rgb(var(--${name}) / <alpha-value>)`]).concat([
+        ['whatsapp', '#25D366'],
+      ])),
+    },
   },
   plugins: [],
 }

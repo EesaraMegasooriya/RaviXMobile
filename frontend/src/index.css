@@ -2,3 +2,70 @@
 @tailwind components;
 @tailwind utilities;
 
+
+@layer base {
+  /* Slim, theme-coloured scrollbars instead of hiding them: desktop users
+     need to see scroll position and that the category chips scroll. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--line)) transparent;
+  }
+
+  :root, [data-theme="dark"] {
+    color-scheme: dark;
+    --page: 5 8 11;
+    --surface: 11 15 22;
+    --raised: 17 25 35;
+    --inset: 3 7 12;
+    --ink: 241 245 249;
+    --secondary: 203 213 225;
+    --muted: 148 163 184;
+    --line: 55 70 86;
+    --tint: 255 255 255;
+    --accent: 34 211 238;
+    --accent-hover: 103 232 249;
+    --on-accent: 5 20 28;
+    --success: 110 231 183;
+    --danger: 252 165 165;
+    --warning: 252 211 77;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --page: 245 248 251;
+    --surface: 255 255 255;
+    --raised: 234 241 247;
+    --inset: 226 234 242;
+    --ink: 15 23 42;
+    --secondary: 51 65 85;
+    --muted: 82 99 120;
+    --line: 193 205 218;
+    --tint: 15 23 42;
+    --accent: 14 108 132;
+    --accent-hover: 21 94 117;
+    --on-accent: 255 255 255;
+    --success: 4 120 87;
+    --danger: 185 28 28;
+    --warning: 146 64 14;
+  }
+  html, body {
+    background: rgb(var(--page));
+    color: rgb(var(--ink));
+  }
+  input, textarea, select {
+    accent-color: rgb(var(--accent));
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select {
+    background-color: rgb(var(--inset));
+    color: rgb(var(--ink));
+  }
+  input::placeholder, textarea::placeholder { color: rgb(var(--muted)); }
+  option { background: rgb(var(--surface)); color: rgb(var(--ink)); }
+  :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 3px; }
+  ::selection { background: rgb(var(--accent) / 0.25); color: rgb(var(--ink)); }
+}
+
+@layer utilities {
+  /* Opt-in only, for strips that already show they scroll. */
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}

@@ -26,6 +26,7 @@ test('hero settings and customer reviews work through HTTP with protected admin 
   });
   t.mock.method(Review, 'find', () => ({ sort() { return this; }, skip() { return this; }, limit: async () => reviews }));
   t.mock.method(Review, 'countDocuments', async () => reviews.length);
+  t.mock.method(Review, 'aggregate', async () => reviews.length ? [{ average: reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length }] : []);
   t.mock.method(Review, 'findByIdAndDelete', async id => {
     const found = reviews.find(review => review._id === id);
     reviews = reviews.filter(review => review._id !== id);
@@ -57,6 +58,7 @@ test('hero settings and customer reviews work through HTTP with protected admin 
   const list = await (await request('/reviews')).json();
   assert.equal(list.total, 1);
   assert.equal(list.reviews[0].rating, 4);
+  assert.equal(list.average, 4);
   assert.equal((await request(`/admin/reviews/${review._id}`, 'DELETE')).status, 401);
   assert.equal((await request(`/admin/reviews/${review._id}`, 'DELETE', undefined, auth)).status, 200);
   assert.equal((await (await request('/reviews')).json()).total, 0);
